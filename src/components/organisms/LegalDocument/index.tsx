@@ -154,7 +154,7 @@ const LegalDocument = ({ doc }: { doc: TLegalDocument }) => {
 
 	return (
 		<div ref={scroll_ref} className='no-scrollbar h-[100dvh] overflow-y-auto bg-background text-foreground'>
-			<header className='pt-safe sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur-md'>
+			<header className='fx-solid pt-safe sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur-md'>
 				<div className='mx-auto grid max-w-2xl grid-cols-[40px_1fr_40px] items-center px-5 py-3'>
 					<button type='button' aria-label='Voltar' onClick={goBack} className='pressable flex size-10 items-center justify-center rounded-full border border-border'>
 						<ChevronLeft className='size-4' />

@@ -1,6 +1,7 @@
 import { type RefObject, useEffect, useRef } from 'react';
 
 import { cn } from '@/lib/utils';
+import { VisualEffects } from '@/services/visual-effects';
 
 import { LIQUID_FRAGMENT, LIQUID_VERTEX } from './shader';
 
@@ -25,7 +26,8 @@ type TPermissionEvent = { requestPermission?: ()=> Promise<'granted' | 'denied'>
  * Mexe com: o ponteiro (redemoinho em volta e inclinação do vidro; segurar gira mais), e no celular o giroscópio
  * (a luz e o vidro seguem a inclinação, contada a partir da posição em que a tela abriu, que vai se reajustando
  * devagar). No iPhone o giroscópio só libera com permissão, pedida no primeiro toque no fundo.
- * Sem WebGL fica o fundo marinho do pai; com "reduzir movimento" desenha um quadro parado; pausa com a aba oculta.
+ * Sem WebGL fica o fundo marinho do pai; com "reduzir movimento" ou efeitos leves desenha um quadro parado (sem
+ * giroscópio); pausa com a aba oculta.
  */
 const LiquidBrand = ({ markRef, className }: IProps) => {
 	const canvas_ref = useRef<HTMLCanvasElement>(null);
@@ -70,6 +72,9 @@ const LiquidBrand = ({ markRef, className }: IProps) => {
 		gl.uniform1f(u.tilt, 1);
 
 		const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+		/* Quadro parado: "reduzir movimento" do sistema ou efeitos visuais leves (Configurações → Aparência). */
+		const light = VisualEffects.isLight();
+		const still = () => light || calm.matches;
 		const coarse = window.matchMedia('(pointer: coarse)').matches;
 
 		let raf = 0;
@@ -98,12 +103,12 @@ const LiquidBrand = ({ markRef, className }: IProps) => {
 		const draw = (now: number) => {
 			const dt = Math.min(0.1, (now - last) / 1000);
 			last = now;
-			const still = calm.matches;
-			if (!still) time += dt;
+			const is_still = still();
+			if (!is_still) time += dt;
 
 			if (gyro && !pointer_inside) {
 				aim = gyro;
-			} else if (!pointer_inside && !still) {
+			} else if (!pointer_inside && !is_still) {
 				aim = [ 0.5 + 0.3 * Math.sin(time * 0.37), 0.5 + 0.24 * Math.sin(time * 0.53 + 1.1) ];
 			}
 			const k = 1 - Math.pow(0.86, dt * 60);
@@ -130,12 +135,12 @@ const LiquidBrand = ({ markRef, className }: IProps) => {
 
 		const loop = (now: number) => {
 			draw(now);
-			raf = calm.matches || document.hidden ? 0 : requestAnimationFrame(loop);
+			raf = still() || document.hidden ? 0 : requestAnimationFrame(loop);
 		};
 		const start = () => {
 			if (raf) return;
 			last = performance.now();
-			if (calm.matches) draw(last);
+			if (still()) draw(last);
 			else raf = requestAnimationFrame(loop);
 		};
 		const stop = () => {
@@ -154,7 +159,7 @@ const LiquidBrand = ({ markRef, className }: IProps) => {
 			const angle = ((window.screen.orientation?.angle ?? 0) * Math.PI) / 180;
 			[ dx, dy ] = [ dx * Math.cos(angle) + dy * Math.sin(angle), dy * Math.cos(angle) - dx * Math.sin(angle) ];
 			gyro = [ 0.5 + dx * 0.38, 0.5 + dy * 0.38 ];
-			if (calm.matches) draw(performance.now());
+			if (still()) draw(performance.now());
 		};
 		const askPermission = () => {
 			if (asked_permission) return;
@@ -167,10 +172,12 @@ const LiquidBrand = ({ markRef, className }: IProps) => {
 		};
 
 		const point = (event: PointerEvent) => {
+			/* Leve: o fundo não reage ao ponteiro (cada movimento redesenharia o shader). */
+			if (light) return;
 			const box = canvas.getBoundingClientRect();
 			aim = [ (event.clientX - box.left) / (box.width || 1), 1 - (event.clientY - box.top) / (box.height || 1) ];
 			pointer_inside = true;
-			if (calm.matches) draw(performance.now());
+			if (still()) draw(performance.now());
 		};
 		const onMove = (event: PointerEvent) => {
 			if (event.pointerType === 'mouse' || down) point(event);
@@ -178,7 +185,7 @@ const LiquidBrand = ({ markRef, className }: IProps) => {
 		const onDown = (event: PointerEvent) => {
 			down = true;
 			point(event);
-			askPermission();
+			if (!light) askPermission();
 		};
 		/* Dedo: só manda enquanto encosta; mouse: enquanto está em cima. */
 		const onUp = (event: PointerEvent) => {
@@ -194,7 +201,7 @@ const LiquidBrand = ({ markRef, className }: IProps) => {
 			event.preventDefault();
 			stop();
 		};
-		const resize_observer = new ResizeObserver(() => calm.matches && draw(performance.now()));
+		const resize_observer = new ResizeObserver(() => still() && draw(performance.now()));
 
 		canvas.addEventListener('pointermove', onMove);
 		canvas.addEventListener('pointerdown', onDown);
@@ -206,7 +213,7 @@ const LiquidBrand = ({ markRef, className }: IProps) => {
 		resize_observer.observe(canvas);
 		/* Android e afins entregam sem pedir; no iPhone só depois do toque (askPermission). */
 		const needs_permission = typeof (window.DeviceOrientationEvent as unknown as TPermissionEvent | undefined)?.requestPermission === 'function';
-		if (coarse && !needs_permission) window.addEventListener('deviceorientation', onOrientation);
+		if (coarse && !needs_permission && !light) window.addEventListener('deviceorientation', onOrientation);
 		start();
 
 		return () => {

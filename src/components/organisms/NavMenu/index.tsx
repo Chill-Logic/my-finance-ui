@@ -163,7 +163,7 @@ const NavMenu = ({ onClose }: IProps) => {
 							aria-label={direction < 0 ? 'Carteiras anteriores' : 'Mais carteiras'}
 							onClick={() => scrollStrip(direction)}
 							className={cn(
-								'pressable absolute top-1/2 z-20 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/70 text-foreground shadow-[0_4px_14px_rgba(8,36,53,0.18)] backdrop-blur-md transition-opacity duration-200 dark:border-white/[0.14] dark:bg-[rgba(11,34,48,0.75)]',
+								'fx-glass pressable absolute top-1/2 z-20 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/70 text-foreground shadow-[0_4px_14px_rgba(8,36,53,0.18)] backdrop-blur-md transition-opacity duration-200 dark:border-white/[0.14] dark:bg-[rgba(11,34,48,0.75)]',
 								direction < 0 ? 'left-2' : 'right-2',
 								visible ? 'opacity-100' : 'pointer-events-none opacity-0'
 							)}

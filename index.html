@@ -35,6 +35,10 @@
       var dark = pref === 'dark' || (pref !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
       document.documentElement.classList.toggle('dark', dark);
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+      /* Efeitos visuais leves (Configurações → Aparência): mesma chave do services/visual-effects. */
+      var effects = null;
+      try { effects = localStorage.getItem('visual-effects'); } catch (e) {}
+      document.documentElement.classList.toggle('effects-light', effects === 'light');
       /*
         Landing (#landing, abaixo): só na raiz, só pra quem não tem sessão salva e nunca no app da loja. Mesma regra
         do useLandingVisibility (src/hooks); este script só evita que ela pisque antes de o React assumir.

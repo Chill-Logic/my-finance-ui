@@ -2,6 +2,10 @@ import { RefObject, useEffect, useId, useRef } from 'react';
 
 import { Check, RefreshCw } from 'lucide-react';
 
+import useVisualEffects from '@/hooks/useVisualEffects';
+
+import { cn } from '@/lib/utils';
+
 /*
  * Puxar pra atualizar, no visual da marca: uma gota de vidro que cai. Só toque — no mouse nada disso dispara.
  * O desenho foi aprovado numa demo à parte (mockup); a geometria e os tempos aqui são os mesmos de lá.
@@ -80,6 +84,8 @@ const setEllipse = (element: SVGEllipseElement | null, cy: number, rx: number, r
 const PullToRefresh = ({ rootRef, contentRef, onRefresh }: TPullToRefreshProps) => {
 	/* `useId` traz ":" — inválido dentro de `url(#...)` em alguns motores. */
 	const id = useId().replace(/:/g, '');
+	/* Efeitos leves: sem os filtros SVG (desfoque da "gosma" e do brilho) e sem a sombra — a gota fica mais simples. */
+	const { is_light } = useVisualEffects();
 	const on_refresh = useRef(onRefresh);
 	on_refresh.current = onRefresh;
 
@@ -350,7 +356,7 @@ const PullToRefresh = ({ rootRef, contentRef, onRefresh }: TPullToRefreshProps) 
 		<div ref={wrap_ref} aria-hidden='true' className='pointer-events-none absolute inset-x-0 top-0 z-30 h-0 opacity-0'>
 			{/* Lente: desfoca e satura o que está atrás da gota, do tamanho dela — é o que faz parecer vidro. */}
 			<div ref={lens_ref} className='absolute left-1/2 rounded-full backdrop-blur-[8px] backdrop-brightness-[1.15] backdrop-saturate-[1.8]' />
-			<svg width='200' height='200' viewBox='0 0 200 200' className='absolute left-1/2 top-0 -translate-x-1/2 overflow-visible drop-shadow-[0_6px_10px_rgba(5,18,26,0.55)]'>
+			<svg width='200' height='200' viewBox='0 0 200 200' className={cn('absolute left-1/2 top-0 -translate-x-1/2 overflow-visible', !is_light && 'drop-shadow-[0_6px_10px_rgba(5,18,26,0.55)]')}>
 				<defs>
 					<filter id={`${ id }-goo`} x='0' y='-40' width='200' height='280' filterUnits='userSpaceOnUse'>
 						<feGaussianBlur in='SourceGraphic' stdDeviation='5' result='blur' />
@@ -366,15 +372,15 @@ const PullToRefresh = ({ rootRef, contentRef, onRefresh }: TPullToRefreshProps) 
 						<stop offset='100%' stopColor='hsl(84 34% 40%)' />
 					</radialGradient>
 				</defs>
-				<g ref={body_ref} filter={`url(#${ id }-goo)`} fill={`url(#${ id }-liquid)`}>
+				<g ref={body_ref} filter={is_light ? undefined : `url(#${ id }-goo)`} fill={`url(#${ id }-liquid)`}>
 					<ellipse ref={pool_ref} cx={CX} cy={-2} />
 					<ellipse ref={neck_ref} cx={CX} />
 					<ellipse ref={drop_ref} cx={CX} />
 				</g>
-				<ellipse ref={spec_ref} fill='white' filter={`url(#${ id }-soft)`} />
+				<ellipse ref={spec_ref} fill='white' filter={is_light ? undefined : `url(#${ id }-soft)`} />
 				<path ref={rim_ref} fill='none' stroke='white' strokeLinecap='round' strokeWidth={1.1} />
 				<circle ref={glint_ref} r={1.5} fill='white' />
-				<path ref={caustic_ref} fill='none' stroke='white' strokeOpacity={0.35} strokeLinecap='round' strokeWidth={1.6} filter={`url(#${ id }-soft)`} />
+				<path ref={caustic_ref} fill='none' stroke='white' strokeOpacity={0.35} strokeLinecap='round' strokeWidth={1.6} filter={is_light ? undefined : `url(#${ id }-soft)`} />
 			</svg>
 			<div ref={glyph_ref} className='absolute left-1/2 -ml-[9px] -mt-[9px] grid size-[18px] place-items-center text-navy'>
 				<RefreshCw ref={refresh_icon_ref} className='size-4' strokeWidth={2.6} />

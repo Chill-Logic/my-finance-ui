@@ -730,6 +730,14 @@ forma de decidir de que fatura é uma transação de crédito. Duas mudanças, u
     círculo; `SegmentedControl` em pílula com o item ativo oliva (`bg-primary`) e texto marinho, como no mockup; `ui/badge` (`Badge`, variantes
     `neutral`/`outline`/`brand`/`success`/`warning`/`info`/`danger`, prop `dot`) para selos como
     "pendente"/"prevista"/"2 para conferir" — use-o em vez de `span` com classes de cor à mão.
+  - **Efeitos visuais leves (2026-12-02, `services/visual-effects` + `hooks/useVisualEffects`)**: Configurações →
+    Aparência → "Efeitos visuais" (Completos/Leves), por APARELHO (`localStorage` `visual-effects`; o `index.html` aplica
+    antes do React, mesma chave). Leve = classe `effects-light` no `<html>`; o fim do `index.css` corta TODO
+    `backdrop-filter` e deixa animações/transições em 1ms (não `none`: o Radix espera o `animationend` pra desmontar;
+    o `animate-spin` continua). Vidro novo precisa da classe `fx-glass` (vira fundo de cartão sem o desfoque) e
+    cabeçalho translúcido, da `fx-solid` (fundo da página) — senão fica transparente demais no modo leve. Efeito
+    desenhado por JS consulta `VisualEffects.isLight()`: o shader do login desenha um quadro parado (sem giroscópio nem
+    ponteiro), a troca de mês não ondula e o puxar pra atualizar perde os filtros SVG e a sombra. Sombras ficaram.
   - **`hover:` só com mouse** (`future.hoverOnlyWhenSupported` no tailwind.config, 2026-11-22): no celular/Capacitor o
     último elemento tocado ficava "em hover" e o fundo grudava (linhas da lista). Feedback de toque é `active:`/`pressable`.
   - **Toque "nativo" = classe `pressable`** (`index.css`): afunda pra 0,96 ao pressionar e volta com mola,

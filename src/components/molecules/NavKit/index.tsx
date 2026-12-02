@@ -20,7 +20,7 @@ import { queryClient } from '@/services/query-client';
  */
 
 /* Vidro dos painéis grandes: mesma borda e brilho da barra flutuante, fundo mais denso (legível sobre a tela). */
-export const GLASS_PANEL = 'border border-white/60 bg-white/[0.64] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_20px_50px_rgba(8,36,53,0.16)] backdrop-blur-2xl backdrop-saturate-[1.8] dark:border-white/[0.14] dark:bg-[rgba(11,34,48,0.58)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_60px_rgba(0,0,0,0.5)]';
+export const GLASS_PANEL = 'fx-glass border border-white/60 bg-white/[0.64] shadow-[inset_0_1px_0_rgba(255,255,255,0.75),0_20px_50px_rgba(8,36,53,0.16)] backdrop-blur-2xl backdrop-saturate-[1.8] dark:border-white/[0.14] dark:bg-[rgba(11,34,48,0.58)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_20px_60px_rgba(0,0,0,0.5)]';
 /* Vidro mais leve dos blocos dentro de um painel (cartões, ladrilhos). */
 export const GLASS_TILE = 'border border-white/50 bg-white/50 dark:border-white/[0.08] dark:bg-white/[0.04]';
 /* A "gota": mesma pílula translúcida da barra flutuante. */

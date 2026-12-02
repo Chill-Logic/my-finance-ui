@@ -2,7 +2,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { getApiErrorMessage, MONTH_NAMES_PT, QUERY_KEYS } from '@myfinance/shared';
-import { Bot, ChevronLeft, ChevronRight, Fingerprint, Info, Landmark, Lock, LogOut, Monitor, Moon, Palette, Star, Sun, Trash2, User, type LucideIcon } from 'lucide-react';
+import { Bot, ChevronLeft, ChevronRight, Fingerprint, Info, Landmark, Lock, LogOut, Monitor, Moon, Palette, Sparkles, Star, Sun, Trash2, User, Zap, type LucideIcon } from 'lucide-react';
 
 import { useIndexClaudeSessions } from '@/hooks/api/claude-sessions/useIndexClaudeSessions';
 import { useUpdateCurrentUser } from '@/hooks/api/user/useUpdateCurrentUser';
@@ -11,12 +11,14 @@ import { useIndexWallets } from '@/hooks/api/wallets/useIndexWallets';
 import useAppLockSettings from '@/hooks/useAppLockSettings';
 import useMediaQuery from '@/hooks/useMediaQuery';
 import useToast from '@/hooks/useToast';
+import useVisualEffects from '@/hooks/useVisualEffects';
 
 import { useCurrentUserContext } from '@/context/current_user';
 import { type TThemePreference, useTheme } from '@/context/theme';
 import { cn } from '@/lib/utils';
 import { is_native } from '@/services/native';
 import { queryClient } from '@/services/query-client';
+import { type TVisualEffects } from '@/services/visual-effects';
 import { SECTION_SLUGS } from '@/util/routeSlugs';
 
 import Button from '@/components/atoms/Button';
@@ -40,6 +42,11 @@ const THEME_SEGMENTS: TSegment[] = [
 	{ value: 'system', label: 'Sistema', icon: Monitor },
 	{ value: 'light', label: 'Claro', icon: Sun },
 	{ value: 'dark', label: 'Escuro', icon: Moon },
+];
+
+const EFFECTS_SEGMENTS: TSegment[] = [
+	{ value: 'full', label: 'Completos', icon: Sparkles },
+	{ value: 'light', label: 'Leves', icon: Zap },
 ];
 
 /* Seções do menu (desktop/tablet deitado) e das telas de detalhe (celular/tablet em pé). */
@@ -71,6 +78,7 @@ const SettingsContent = () => {
 	const is_wide = useMediaQuery('(min-width: 1024px)');
 	const is_tablet = useMediaQuery('(min-width: 768px)');
 	const { theme, preference, setPreference } = useTheme();
+	const { effects, is_light: is_light_effects, setEffects } = useVisualEffects();
 	const { current_user, logout } = useCurrentUserContext();
 	const me = current_user.data;
 	const { data: wallets_data } = useIndexWallets();
@@ -178,6 +186,21 @@ const SettingsContent = () => {
 		</section>
 	);
 
+	/* Efeitos visuais (por aparelho): vale pra o celular fraco ficar leve sem mudar o computador. */
+	const effectsControl = (
+		<div className='flex flex-col gap-2'>
+			<div className='flex flex-col gap-0.5'>
+				<span className='text-sm font-semibold'>Efeitos visuais</span>
+				<span className='text-xs text-muted-foreground'>
+					{is_light_effects
+						? 'Sem vidro desfocado, animações e fundos animados. Deixa o app mais leve e poupa bateria.'
+						: 'Vidro desfocado, animações e fundos animados. Em aparelho mais simples, o modo leve deixa o app mais rápido.'}
+				</span>
+			</div>
+			<SegmentedControl segments={EFFECTS_SEGMENTS} value={effects} onChange={(value) => setEffects(value as TVisualEffects)} />
+		</div>
+	);
+
 	const appearanceCard = (
 		<section className={SETTINGS_CARD}>
 			<div className='flex flex-col gap-0.5'>
@@ -185,6 +208,7 @@ const SettingsContent = () => {
 				<p className='text-sm text-muted-foreground'>{theme_summary}.</p>
 			</div>
 			<SegmentedControl segments={THEME_SEGMENTS} value={preference} onChange={(value) => setPreference(value as TThemePreference)} />
+			{effectsControl}
 		</section>
 	);
 
@@ -333,7 +357,7 @@ const SettingsContent = () => {
 					<nav ref={menu_ref} className='relative flex flex-col gap-1' aria-label='Seções das configurações'>
 						<LiquidBlob blob={menu_blob} className='rounded-2xl' />
 						{row('account', User, 'Conta', 'Nome, e-mail e senha')}
-						{row('appearance', Palette, 'Aparência', preference === 'system' ? 'Seguindo o sistema' : theme_summary)}
+						{row('appearance', Palette, 'Aparência', `${ preference === 'system' ? 'Seguindo o sistema' : theme_summary }${ is_light_effects ? ' · efeitos leves' : '' }`)}
 						{is_native && row('security', Fingerprint, 'Segurança', `Bloqueio do app · ${ appLockSummary(app_lock).toLowerCase() }`)}
 						{row('main_wallet', Star, 'Carteira principal', main_wallet?.name ?? '—')}
 						{row('claude', Bot, 'Conexões com o Claude', claude_summary, pending_dot || undefined)}
@@ -421,6 +445,7 @@ const SettingsContent = () => {
 							</span>
 						</span>
 						<SegmentedControl segments={THEME_SEGMENTS} value={preference} onChange={(value) => setPreference(value as TThemePreference)} />
+						{effectsControl}
 					</div>
 					{is_native && row('security', Fingerprint, 'Segurança', `Bloqueio do app · ${ appLockSummary(app_lock).toLowerCase() }`)}
 					{row('main_wallet', Star, 'Carteira principal', main_wallet ? `${ main_wallet.name } · a Início abre nela` : '—')}

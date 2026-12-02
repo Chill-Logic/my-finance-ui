@@ -298,6 +298,39 @@
     }
 }
 
+/*
+ * Efeitos visuais leves (Configurações → Aparência, `services/visual-effects`): classe `effects-light` no <html>.
+ * - Sem `backdrop-filter`: o desfoque do vidro é o efeito mais caro pra GPU (recalcula a cada quadro de rolagem).
+ *   O vidro (`fx-glass`) vira fundo sólido de cartão e os cabeçalhos translúcidos (`fx-solid`) viram fundo da página,
+ *   pra o texto continuar legível sem o desfoque por trás.
+ * - Animações e transições praticamente instantâneas (1ms, não `none`: `animationend`/`transitionend` continuam
+ *   disparando, e é deles que o Radix depende pra desmontar janelas fechadas). `!important` vence o `style` inline
+ *   (a gota da barra põe a transição no style). O giro de carregamento (`animate-spin`) continua: é aviso, não enfeite.
+ */
+html.effects-light *:not(.animate-spin),
+html.effects-light *::before,
+html.effects-light *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+}
+
+html.effects-light * {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html.effects-light .fx-glass {
+    background-color: hsl(var(--card)) !important;
+}
+
+html.effects-light .fx-solid {
+    background-color: hsl(var(--background)) !important;
+}
+
 /* Classe posta no <html> só dentro do app nativo (src/native). */
 html.native {
     -webkit-tap-highlight-color: transparent;

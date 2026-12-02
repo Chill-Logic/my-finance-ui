@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 
+import { VisualEffects } from '@/services/visual-effects';
+
 type TProps = {
 	/* Arrastar pros lados troca o mês (só toque: celular e tablet). A animação vale sempre. */
 	gesture: boolean;
@@ -50,7 +52,8 @@ export const useMonthTransition = <T extends HTMLElement>({ gesture, onChange }:
 	const busy = useRef(false);
 	const frame = useRef(0);
 
-	const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	/* Sem animação: "reduzir movimento" do sistema ou efeitos visuais leves (o filtro SVG de ondulação é caro). */
+	const reduce = () => VisualEffects.isLight() || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	/* Aplica posição, ondulação (0–1) e opacidade de uma vez. */
 	const paint = useCallback((x: number, wobble: number, opacity: number, transition = 'none') => {
